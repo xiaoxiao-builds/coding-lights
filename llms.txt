@@ -1,0 +1,30 @@
+# Coding Lights
+
+> **AI has context. So do you.** Coding Lights is an open-source, local desktop traffic light for concurrent AI coding agents on macOS. It keeps background agent activity out of your way, turns yellow only when a session needs input, approval, or reply review, turns red honestly when monitoring degrades, and lets you jump back to supported conversations.
+
+## Quick links
+
+- [GitHub repository (Apache-2.0)](https://github.com/xiaoxiao-builds/coding-lights)
+- [Interactive browser demo (zero install, real UI components)](https://xiaoxiao-builds.github.io/coding-lights/demo/)
+- [60-second product film (English)](https://xiaoxiao-builds.github.io/coding-lights/?lang=en)
+- [60-second product film (简体中文)](https://xiaoxiao-builds.github.io/coding-lights/?lang=zh)
+- [Chinese README (简体中文)](https://github.com/xiaoxiao-builds/coding-lights/blob/main/README.zh-CN.md)
+- [Privacy & zero-content boundaries](https://github.com/xiaoxiao-builds/coding-lights/blob/main/PRIVACY.md)
+- [Architecture & invariants](https://github.com/xiaoxiao-builds/coding-lights/blob/main/ARCHITECTURE.md)
+- [macOS source build & local install guide](https://github.com/xiaoxiao-builds/coding-lights/blob/main/packaging/macos/README.md)
+- [Try-out feedback & issues](https://github.com/xiaoxiao-builds/coding-lights/issues/new/choose)
+
+## What problem does it solve?
+
+Developers and creators running multiple Claude Code, Codex, Grok Build, or Antigravity sessions in parallel end up constantly switching windows (`Cmd+Tab`) to check which agent finished or got stuck on an approval prompt. Coding Lights collapses parallel agent progress into one quiet desktop signal light:
+
+- **Green**: Agents are working normally (delegated sub-agents roll up under the primary session). Stay in your flow.
+- **Yellow**: A session needs your input, approval, or has a new reply waiting for review. Approvals stay yellow until answered in the original tool; unread replies require reliable local evidence and stale-receipt race protection (`HTTP 409`) so opening a window never dismisses an unread reply prematurely.
+- **Red**: Monitoring degraded or disconnected—honest alert that never hides blind spots behind a stale green light.
+
+## Supported tools and honest boundaries
+
+- **Primary platform**: Apple Silicon macOS (currently distributed as open-source source preview; requires Xcode/CLT, Node 24, pnpm, and Rust to build locally). Windows has a shared core and partial process adapter in progress; Linux and signed installers are not yet available.
+- **Supported tools on macOS**: Claude Code (Terminal / iTerm2), Claude Desktop, Codex Desktop & CLI, Grok Build, Antigravity, plus an opt-in local connector for OpenCode and one-way virtual/DIY hardware indicator output.
+- **Zero-content local privacy**: Processes structured lifecycle events and paths only. Never analyzes or stores prompts, replies, or source code; never blocks host AI tools if monitoring fails; includes no client telemetry.
+- **Optional break reminders**: Built-in quiet eye/stand-up reminders that yield when yellow tasks are pending (scheduled reminders default off). Supports user-selected local videos; the animated bird offline media pack is separate under CC BY 4.0.
