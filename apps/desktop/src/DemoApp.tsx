@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   aggregateColors,
   listToolDescriptors,
@@ -243,8 +243,8 @@ function formatFeedback(event: FeedbackEvent): string {
   switch (event.kind) {
     case "initial":
       return t(
-        "点击右侧 studio-web 验证到达回执消灯；点击 api-gateway 可见审批类任务不会因查看而消灯。",
-        "Click studio-web to simulate a verified read receipt. Click api-gateway to see approvals stay yellow until answered.",
+        "当前两盏黄灯并存：点 studio-web 验证已读回执消灯，点 api-gateway 可见审批提醒不会因查看而误消。",
+        "Two yellow items are active: click studio-web for a verified read receipt, and click api-gateway to see approvals stay yellow until answered.",
       );
     case "scenario": {
       const messages: Record<ScenarioId, [string, string]> = {
@@ -307,6 +307,13 @@ function formatFeedback(event: FeedbackEvent): string {
 
 export function DemoApp() {
   const { language } = useSyncExternalStore(subscribeLanguage, languageSnapshot);
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.title = language === "zh"
+        ? "Coding Lights · 在线交互演示"
+        : "Coding Lights · Live Interactive Demo";
+    }
+  }, [language]);
   const [scenario, setScenario] = useState<ScenarioId>("attention");
   const [state, setState] = useState<ScenarioState>(() => createScenario("attention"));
   const [panelExpanded, setPanelExpanded] = useState(true);
@@ -514,6 +521,15 @@ export function DemoApp() {
     { id: "recovered", zh: "额度恢复提示", en: "Quota reset", dot: "blue" },
   ];
 
+  const repoUrl = "https://github.com/xiaoxiao-builds/coding-lights";
+  const installUrl = language === "zh"
+    ? "https://github.com/xiaoxiao-builds/coding-lights/blob/main/README.zh-CN.md#%E5%9C%A8-macos-%E4%BB%8E%E6%BA%90%E7%A0%81%E8%BF%90%E8%A1%8C"
+    : "https://github.com/xiaoxiao-builds/coding-lights#run-from-source-on-macos";
+  const filmUrl = language === "zh"
+    ? "https://xiaoxiao-builds.github.io/coding-lights/?lang=zh"
+    : "https://xiaoxiao-builds.github.io/coding-lights/?lang=en";
+  const feedbackUrl = "https://github.com/xiaoxiao-builds/coding-lights/issues/new/choose";
+
   return (
     <div className="demo-page">
       <header className="demo-header">
@@ -522,23 +538,33 @@ export function DemoApp() {
             <span className="demo-brand-dot" data-color={activeColor} aria-hidden="true" />
             <h1>Coding Lights</h1>
           </div>
-          <div className="demo-lang-switch" role="group" aria-label={t("切换语言", "Language")}>
-            <button
-              type="button"
-              className={language === "zh" ? "active" : ""}
-              aria-pressed={language === "zh"}
-              onClick={() => applyLanguage("zh", navigator.language || "en")}
+          <div className="demo-header-controls">
+            <a
+              className="demo-header-link"
+              href={repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              中文
-            </button>
-            <button
-              type="button"
-              className={language === "en" ? "active" : ""}
-              aria-pressed={language === "en"}
-              onClick={() => applyLanguage("en", navigator.language || "en")}
-            >
-              EN
-            </button>
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
+            <div className="demo-lang-switch" role="group" aria-label={t("切换语言", "Language")}>
+              <button
+                type="button"
+                className={language === "zh" ? "active" : ""}
+                aria-pressed={language === "zh"}
+                onClick={() => applyLanguage("zh", navigator.language || "en")}
+              >
+                中文
+              </button>
+              <button
+                type="button"
+                className={language === "en" ? "active" : ""}
+                aria-pressed={language === "en"}
+                onClick={() => applyLanguage("en", navigator.language || "en")}
+              >
+                EN
+              </button>
+            </div>
           </div>
         </div>
         <p className="demo-tagline">
@@ -636,6 +662,53 @@ export function DemoApp() {
           {formatFeedback(feedback)}
         </p>
       </main>
+
+      <footer className="demo-footer">
+        <div className="demo-footer-copy">
+          <p className="demo-footer-title">
+            {t("想把这盏灯放到你的 Mac 桌面上？", "Want this light on your Mac desktop?")}
+          </p>
+          <p className="demo-footer-meta">
+            {t(
+              "Apple Silicon macOS 源码预览版 · Apache-2.0 · 纯本地零正文隐私",
+              "Apple Silicon macOS source preview · Apache-2.0 · Local zero-content privacy",
+            )}
+          </p>
+        </div>
+        <nav className="demo-footer-actions" aria-label={t("项目入口", "Project links")}>
+          <a
+            className="demo-cta demo-cta-primary"
+            href={installUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("装到我的 Mac（源码预览）", "Install on Mac (source preview)")}{" "}
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            className="demo-cta"
+            href={repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("GitHub 源码", "View on GitHub")} <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            className="demo-cta"
+            href={filmUrl}
+          >
+            {t("看 60 秒宣传片", "Watch 60s film")}
+          </a>
+          <a
+            className="demo-cta demo-cta-subtle"
+            href={feedbackUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("反馈试用体验", "Share feedback")} <span aria-hidden="true">↗</span>
+          </a>
+        </nav>
+      </footer>
     </div>
   );
 }

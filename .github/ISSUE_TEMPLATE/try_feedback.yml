@@ -1,0 +1,61 @@
+name: Try-out feedback / 试用体验反馈
+description: Share a quick impression, where you got stuck, or what helped—no logs or commit hash needed.
+title: "[Feedback]: "
+labels:
+  - feedback
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Coding Lights! Keep it short and safe: please share tool types and behavior only—never paste prompts, replies, source code, private paths, or tokens.
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: How far did you get? / 你体验到了哪一步？
+      options:
+        - Browser live demo / 在线浏览器试玩
+        - Terminal demo (./run demo --cli) / 终端模拟演示
+        - Running from source (./run dev) / 从源码运行
+        - Local macOS install (./run install-local) / 本机完整安装
+        - Stuck before running / 还没跑起来就卡住了
+        - Still using it after a week / 用满一周还在用
+        - Stopped using it / 试过后停用了
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tools
+    attributes:
+      label: Which AI coding tools do you run? / 你平时在用哪些 AI 工具？
+      options:
+        - Multiple tools at once / 同时开多个平台
+        - Claude Code / Claude Desktop
+        - Codex Desktop / CLI
+        - Grok Build / Cursor
+        - Antigravity
+        - OpenCode or other / 其他工具
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: What worked, felt unclear, or got in the way? / 体验感受或卡点
+      placeholder: "Example: Loved the live demo, wished there were a downloadable macOS app without installing Rust."
+    validations:
+      required: true
+
+  - type: input
+    id: source
+    attributes:
+      label: Where did you discover Coding Lights? (optional) / 从哪里看到的？（选填）
+      placeholder: "GitHub, X, V2EX, Xiaohongshu, friend, weekly newsletter..."
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check / 隐私确认
+      options:
+        - label: This note contains no credentials, prompts, replies, logs, or private paths. / 确认不含凭据、对话正文、日志或私人路径。
+          required: true

@@ -38,6 +38,7 @@ body:
         - Claude adapter
         - Codex adapter
         - Grok Build adapter
+        - Antigravity adapter
         - Packaging or lifecycle
         - Public-source tooling
         - Other
