@@ -9,6 +9,7 @@ import {
   PRIVATE_DEV_ONLY_PATHS,
   isForbiddenPublicPath,
   isPrivateDevOnlyPath,
+  listPublicHistoryPaths,
   scanHistoricalForbiddenPaths,
   scanHistoricalPersonalPathMatches,
   scanPersonalPaths,
@@ -174,4 +175,46 @@ test("verifyPublicCandidate validates a clean single-commit export against an ex
   assert.equal(verified.files, 1);
 
   assert.throws(() => verifyPublicCandidate(repo, manifestPath, "0".repeat(64)), /SHA-256/u);
+});
+
+test("listPublicHistoryPaths excludes static gh-pages site assets while still auditing source branches", (t) => {
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "cl-ghpages-audit-")));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const git = (args) => execFileSync("git", ["-C", base, ...args], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      GIT_CONFIG_NOSYSTEM: "1",
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_AUTHOR_NAME: "Test",
+      GIT_AUTHOR_EMAIL: "test@example.com",
+      GIT_COMMITTER_NAME: "Test",
+      GIT_COMMITTER_EMAIL: "test@example.com",
+    },
+  });
+  git(["init", "-b", "main"]);
+  fs.writeFileSync(path.join(base, "README.md"), "# Coding Lights\n");
+  git(["add", "README.md"]);
+  git(["commit", "--no-gpg-sign", "-m", "main commit"]);
+
+  // Add an orphan gh-pages branch with root PNG site assets
+  git(["checkout", "--orphan", "gh-pages"]);
+  git(["rm", "-rf", "."]);
+  fs.writeFileSync(path.join(base, "favicon.png"), "png");
+  fs.writeFileSync(path.join(base, "share-en.png"), "png");
+  git(["add", "favicon.png", "share-en.png"]);
+  git(["commit", "--no-gpg-sign", "-m", "publish static pages"]);
+
+  // Add another source branch with a forbidden file to prove non-gh-pages refs remain audited
+  git(["checkout", "main"]);
+  git(["checkout", "-b", "feature-leak"]);
+  fs.writeFileSync(path.join(base, "random-screenshot.png"), "png");
+  git(["add", "random-screenshot.png"]);
+  git(["commit", "--no-gpg-sign", "-m", "accidental screenshot"]);
+  git(["checkout", "main"]);
+
+  const paths = listPublicHistoryPaths(base);
+  assert.equal(paths.includes("favicon.png"), false);
+  assert.equal(paths.includes("share-en.png"), false);
+  assert.equal(paths.includes("random-screenshot.png"), true);
 });

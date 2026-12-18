@@ -166,7 +166,21 @@ function lineNumberAt(text, index) {
 
 export function listPublicHistoryPaths(root) {
   runGit(root, ["rev-parse", "--verify", "HEAD"]);
-  const output = runGit(root, ["log", "--all", "--format=", "--name-only", "--no-renames", "-z", "--"], { encoding: "buffer" });
+  const output = runGit(
+    root,
+    [
+      "log",
+      "--exclude=refs/heads/gh-pages",
+      "--exclude=refs/remotes/*/gh-pages",
+      "--all",
+      "--format=",
+      "--name-only",
+      "--no-renames",
+      "-z",
+      "--",
+    ],
+    { encoding: "buffer" },
+  );
   return output.toString("utf8").split("\0").filter(Boolean).map(normalizeRelative);
 }
 
