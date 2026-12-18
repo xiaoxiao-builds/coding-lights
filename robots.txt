@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://xiaoxiao-builds.github.io/coding-lights/sitemap.xml
