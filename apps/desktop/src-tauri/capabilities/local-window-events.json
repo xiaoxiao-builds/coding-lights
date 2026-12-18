@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "local-window-events",
+  "description": "Local Coding Lights windows may subscribe to native control and break-delivery events.",
+  "local": true,
+  "windows": ["main", "panel", "break"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@coding-lights/grok-build",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./conversation-metadata": "./conversation-metadata.mjs",
+    "./workspace-wake": "./hooks/workspace-wake.mjs"
+  }
+}

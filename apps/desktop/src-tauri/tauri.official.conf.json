@@ -1,0 +1,27 @@
+{
+  "productName": "Coding Lights",
+  "identifier": "com.coding-lights.desktop",
+  "build": {
+    "beforeBuildCommand": "pnpm --filter @coding-lights/desktop build:official"
+  },
+  "app": {
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:8765 http://localhost:8765 ws://127.0.0.1:8765 ws://localhost:8765; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' asset: http://asset.localhost; media-src 'self' blob: asset: http://asset.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "resources": {
+      "resources/zh-Hans.lproj/InfoPlist.strings": "zh-Hans.lproj/InfoPlist.strings",
+      "resources/en.lproj/InfoPlist.strings": "en.lproj/InfoPlist.strings",
+      "resources/licenses/fonts/BUNDLED-FONTS-OFL-1.1.txt": "licenses/fonts/BUNDLED-FONTS-OFL-1.1.txt"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

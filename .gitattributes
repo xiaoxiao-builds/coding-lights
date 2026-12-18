@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.icns binary
+*.docx binary
+
+# Preserve the canonical CC BY 4.0 text byte-for-byte, including its original
+# line-end spacing, while keeping whitespace checks strict for project files.
+/LICENSES/CC-BY-4.0.txt whitespace=-blank-at-eol

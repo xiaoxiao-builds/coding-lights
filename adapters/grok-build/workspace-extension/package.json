@@ -1,0 +1,21 @@
+{
+  "name": "coding-lights-workspace",
+  "displayName": "Coding Lights Workspace",
+  "description": "Reports only the currently open Grok Build workspace to the local Coding Lights daemon.",
+  "publisher": "coding-lights",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "*"
+  ],
+  "main": "./adapters/grok-build/workspace-extension/extension.cjs"
+}

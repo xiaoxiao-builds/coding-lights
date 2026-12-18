@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "break": {
+    "videoFile": null,
+    "danceEnabled": false,
+    "videoMuted": false
+  },
+  "codex": {
+    "sessionAccessEnabled": false,
+    "quotaNetworkAccessEnabled": false,
+    "conversationMetadataAccessEnabled": false
+  },
+  "claude": {
+    "statusLineQuotaAccessEnabled": false,
+    "conversationMetadataAccessEnabled": false
+  },
+  "grokBuild": {
+    "conversationMetadataAccessEnabled": false
+  },
+  "antigravity": {
+    "cliStatusLineQuotaAccessEnabled": false,
+    "hookAccessEnabled": false,
+    "conversationMetadataAccessEnabled": false
+  }
+}

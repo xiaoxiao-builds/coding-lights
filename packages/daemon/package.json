@@ -1,0 +1,26 @@
+{
+  "name": "@coding-lights/daemon",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json && node dist/server.js --allow-development-origins",
+    "start": "node dist/server.js",
+    "test": "vitest run --no-cache",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@coding-lights/shared": "workspace:*",
+    "@fastify/cors": "^11.0.0",
+    "@fastify/websocket": "^11.0.0",
+    "fastify": "^5.3.0",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

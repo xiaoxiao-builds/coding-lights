@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "opencode",
+  "name": "OpenCode",
+  "events": {
+    "started": "running",
+    "reply": "waiting_confirm",
+    "failed": "failed",
+    "cancelled": "idle",
+    "closed": "inactive"
+  }
+}

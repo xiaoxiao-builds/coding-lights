@@ -1,0 +1,13 @@
+packages:
+  - "adapters/codex-desktop"
+  - "adapters/grok-build"
+  - "apps/desktop"
+  - "packages/daemon"
+  - "packages/native-helper"
+  - "packages/platform"
+  - "packages/shared"
+overrides:
+  "@types/node": "24.13.3"
+allowBuilds:
+  esbuild: true
+verifyDepsBeforeRun: error

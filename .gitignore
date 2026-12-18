@@ -1,0 +1,29 @@
+node_modules/
+.pnpm-store/
+.toolchain/
+dist/
+dist-demo/
+/adapters/codex-desktop/.test-dist-*/
+target/
+.cache/
+.DS_Store
+*.log
+__pycache__/
+*.pyc
+.env*
+!.env.example
+config/runtime.local.json
+config/break-settings.json
+packages/data/*.db*
+diagnostics/
+.playwright-cli/
+output/
+tmp/*
+!tmp/.gitkeep
+.review_export/
+
+# Generated Tauri capability schemas (recreated automatically by cargo build/test).
+/apps/desktop/src-tauri/gen/schemas/
+
+# Optional local break media. Validated before Vite serves or copies it.
+/apps/desktop/optional/

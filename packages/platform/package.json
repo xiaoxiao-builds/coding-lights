@@ -1,0 +1,28 @@
+{
+  "name": "@coding-lights/platform",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./daemon-loopback": {
+      "types": "./src/shared/daemon-loopback.d.mts",
+      "default": "./src/shared/daemon-loopback.mjs"
+    },
+    "./project-identity": {
+      "types": "./src/shared/project-identity.d.mts",
+      "default": "./src/shared/project-identity.mjs"
+    },
+    "./enhancer-contract": {
+      "types": "./src/shared/enhancer-contract.d.mts",
+      "default": "./src/shared/enhancer-contract.mjs"
+    },
+    "./sqlite-snapshot": {
+      "types": "./src/shared/sqlite-snapshot.d.mts",
+      "default": "./src/shared/sqlite-snapshot.mjs"
+    }
+  },
+  "dependencies": {
+    "@coding-lights/grok-build": "workspace:*",
+    "@coding-lights/shared": "workspace:*"
+  }
+}

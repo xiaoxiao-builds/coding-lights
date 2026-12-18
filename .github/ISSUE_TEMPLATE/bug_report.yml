@@ -1,0 +1,85 @@
+name: Bug report
+description: Report a reproducible Coding Lights problem using synthetic, redacted information.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not submit vulnerabilities here. Never attach tokens, databases, WAL/SHM files, transcripts, prompts, replies, raw settings, private project names, home paths, or unredacted diagnostics. Follow SECURITY.md for private reporting.
+
+  - type: input
+    id: commit
+    attributes:
+      label: Source commit
+      description: Provide the Git commit hash. Keep private repository URLs out of the report.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS source development
+        - Windows foundation/CI
+        - Other or unsupported
+    validations:
+      required: true
+
+  - type: dropdown
+    id: integration
+    attributes:
+      label: Integration
+      options:
+        - Desktop UI
+        - Daemon or database
+        - Claude adapter
+        - Codex adapter
+        - Grok Build adapter
+        - Packaging or lifecycle
+        - Public-source tooling
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Use synthetic paths, IDs, events, and data. Include the smallest safe steps.
+      placeholder: "1. Start the isolated development entry...\n2. Send a synthetic event...\n3. Observe..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Paste only a short, manually redacted error. Do not upload a raw diagnostic archive.
+    validations:
+      required: true
+
+  - type: textarea
+    id: validation
+    attributes:
+      label: Checks already run
+      description: List relevant test, build, fixture, or docs commands and their redacted outcome.
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy confirmation
+      options:
+        - label: I used synthetic or manually redacted information and included no credentials, databases, transcripts, private paths, or user data.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true

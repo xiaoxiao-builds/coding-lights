@@ -1,0 +1,23 @@
+{
+  "name": "@coding-lights/shared",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./private-config": "./dist/private-config.js",
+    "./selective-json": "./dist/selective-json.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run --no-cache",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "env": {
+    "APPDATA": "C:\\Users\\fixture\\AppData\\Roaming",
+    "LOCALAPPDATA": "C:\\Users\\fixture\\AppData\\Local",
+    "USERPROFILE": "C:\\Users\\fixture"
+  },
+  "processes": [
+    {
+      "pid": 4100,
+      "name": "codex.exe",
+      "path": "C:\\Users\\fixture\\AppData\\Local\\Programs\\Codex\\codex.exe",
+      "creationIdentity": "2026-07-02T00:00:00.0000000Z",
+      "cwd": "C:\\work\\immersive_creator"
+    },
+    {
+      "pid": 4200,
+      "name": "claude.exe",
+      "path": "C:\\Users\\fixture\\AppData\\Local\\Programs\\Claude\\claude.exe",
+      "creationIdentity": "2026-07-02T00:00:01.0000000Z"
+    },
+    {
+      "pid": 4300,
+      "name": "claude.exe",
+      "path": "C:\\Users\\fixture\\AppData\\Local\\Programs\\Claude\\claude.exe",
+      "creationIdentity": "2026-07-02T00:00:02.0000000Z",
+      "workingDirectory": "C:\\work\\coding_lights"
+    },
+    {
+      "pid": 4350,
+      "name": "cursor-agent.exe",
+      "path": "C:\\Users\\fixture\\AppData\\Local\\Programs\\Cursor\\cursor-agent.exe",
+      "creationIdentity": "2026-07-02T00:00:03.0000000Z",
+      "currentDirectory": "C:\\work\\cursor_project"
+    },
+    {
+      "pid": 4400,
+      "name": "notepad.exe",
+      "path": "C:\\Windows\\System32\\notepad.exe",
+      "creationIdentity": "2026-07-02T00:00:04.0000000Z"
+    }
+  ]
+}

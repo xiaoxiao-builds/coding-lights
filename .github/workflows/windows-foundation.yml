@@ -1,0 +1,80 @@
+name: Windows Foundation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-foundation:
+    name: Windows shared build and diagnostics
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: ./run bootstrap
+
+      - name: Print toolchain info
+        run: ./run toolchain --json
+
+      - name: Run tests
+        run: ./run test
+
+      - name: Run lint
+        run: ./run lint
+
+      - name: Run build
+        run: ./run build
+
+      - name: Run deterministic fixture gate
+        run: ./run smoke --integration-only
+
+      - name: Upload Windows smoke report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-smoke-report
+          path: .cache/windows-smoke
+          if-no-files-found: warn
+
+      - name: Run Windows diagnostic collector
+        run: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/windows-diagnostics.ps1 -OutputDir "${{ runner.temp }}/coding-lights-diagnostics" -NoZip
+
+      - name: Upload diagnostic sample
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-diagnostics-sample
+          path: ${{ runner.temp }}/coding-lights-diagnostics
+          if-no-files-found: error
+
+      - name: Check documentation
+        run: ./run docs-check
+
+      - name: Audit public source boundary
+        run: ./run public-audit

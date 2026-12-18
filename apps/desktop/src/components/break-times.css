@@ -1,0 +1,198 @@
+.rest-entry,
+.rest-kind,
+.rest-times form,
+.rest-times footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.rest-entry,
+.rest-times form,
+.rest-times footer {
+  min-height: 40px;
+  margin: 0 12px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  justify-content: space-between;
+}
+
+.rest-entry {
+  min-height: 37px;
+  padding: 0 2px;
+  color: var(--nd-text-primary);
+  background: none;
+  cursor: pointer;
+}
+
+.rest-entry span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rest-entry span:last-child,
+.rest-times footer {
+  color: var(--nd-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rest-entry b { font: 18px/1 system-ui; }
+.rest-entry svg,
+.rest-entry:hover span { color: var(--layer-tool); }
+
+/* Keep the dashboard surface and the project list's scroll position. */
+.dashboard-panel:has(> .rest-times) > :not(.rest-times) {
+  visibility: hidden;
+}
+
+.dashboard-panel > .rest-times {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--nd-text-primary);
+  font-size: 13px;
+}
+
+.rest-times .rest-heading { padding: 7px 14px 7px 7px; }
+.rest-heading .toolbar { gap: 10px; }
+.rest-heading h1 { font-size: 16px; }
+.rest-heading small,
+.rest-times footer small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rest-groups {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 9px;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-app-region: no-drag;
+}
+
+.rest-kind {
+  min-height: 40px;
+  padding: 0 10px;
+  color: var(--layer-tool);
+}
+
+.rest-kind .rest-preview {
+  width: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  color: var(--layer-tool);
+  border-color: var(--layer-tool-border);
+}
+
+.rest-preview:hover { border-color: currentColor; }
+.rest-kind strong { font: 700 14px/1.1 var(--font-display); }
+.rest-kind .project-time { font-size: 11px; }
+
+.rest-switch {
+  flex: 0 0 34px;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--nd-border-visible);
+  border-radius: 10px;
+  background: var(--nd-black);
+  color: var(--nd-text-secondary);
+  cursor: pointer;
+}
+
+.rest-switch i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.rest-switch[aria-checked=true] {
+  background: var(--green-soft);
+  border-color: rgba(92, 255, 121, 0.48);
+  color: var(--green);
+}
+
+.rest-switch[aria-checked=true] i { transform: translateX(14px); }
+.rest-switch:hover { border-color: currentColor; }
+
+.rest-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.rest-slot {
+  min-height: 28px;
+  padding: 0 2px;
+  font: 12px var(--font-mono);
+  color: var(--layer-project);
+}
+
+.rest-slot:last-child {
+  background: transparent;
+  box-shadow: none;
+  border-style: dashed;
+  border-color: var(--layer-tool-border);
+  color: var(--layer-tool);
+  font-size: 16px;
+}
+
+.rest-slot[aria-pressed=true],
+.rest-slot:last-child:hover {
+  border-color: var(--layer-tool);
+  color: var(--layer-tool);
+  background: var(--layer-tool-soft);
+  box-shadow: inset 2px 0 var(--layer-tool);
+}
+
+.rest-tip,
+.rest-times [role=alert] {
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.rest-tip { padding: 3px; color: var(--nd-text-secondary); }
+.rest-times [role=alert] { padding: 3px 12px; color: var(--layer-project); }
+
+.rest-times form { min-height: 46px; }
+.rest-times input,
+.rest-times form button {
+  min-height: 28px;
+  padding: 0 4px;
+  border: 1px solid var(--nd-border-visible);
+  border-radius: 4px;
+  color: var(--nd-text-primary);
+  background: var(--nd-surface-raised);
+}
+
+.rest-times input {
+  width: 74px;
+  text-align: center;
+  font: 14px var(--font-mono);
+  color: var(--layer-tool);
+  background: var(--nd-black);
+}
+
+.rest-times form button { flex: 1; cursor: pointer; }
+.rest-times form button[type=submit] {
+  color: var(--layer-tool);
+  border-color: var(--layer-tool-border);
+  background: var(--layer-tool-soft);
+}
+
+.rest-times form button:hover { border-color: currentColor; }
+.rest-times button:disabled { opacity: .6; cursor: default; }
+.rest-entry:focus-visible,
+.rest-times :focus-visible {
+  outline: 1px solid var(--layer-tool);
+  outline-offset: -2px;
+}

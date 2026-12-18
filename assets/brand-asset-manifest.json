@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "copyright": "Copyright 2026 xiaoxiao",
+  "license": "LicenseRef-Coding-Lights-Brand-Assets",
+  "licenseDocument": "LICENSES/CODING-LIGHTS-BRAND-ASSETS.md",
+  "source": "codinglights-logo.png",
+  "sourceBytes": 1063078,
+  "sourceSha256": "6a4ad8947fa367e7c5cdd19817c1290ccfe1e5b0b6dcb746b1bf9d33cc450736",
+  "iconDirectory": "apps/desktop/src-tauri/icons",
+  "iconFileCount": 17,
+  "iconTreeSha256": "0e6e7fd7de52650f896b0dd6eb0343b7dce7206d6becbd5b4ec8c484612503b8"
+}

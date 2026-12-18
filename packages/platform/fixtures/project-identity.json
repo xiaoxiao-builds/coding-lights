@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "domain": "coding-lights/project-id/v1",
+  "vectors": [
+    {
+      "name": "posix-basic",
+      "platform": "posix",
+      "input": "/Users/fixture/work/demo",
+      "canonical_path": "/Users/fixture/work/demo",
+      "project_id": "project-9170ee5aaa3f8eff229dfc978dd65d6f"
+    },
+    {
+      "name": "posix-unicode-nfc",
+      "platform": "posix",
+      "input": "/Users/fixture/work/Café",
+      "canonical_path": "/Users/fixture/work/Café",
+      "project_id": "project-0dd5e0cf3834b80f1201c46f55298014"
+    },
+    {
+      "name": "windows-backslash-case",
+      "platform": "windows",
+      "input": "C:\\Work\\Demo\\.",
+      "canonical_path": "c:/work/demo",
+      "project_id": "project-23398be7c3c50d7bf262bb15e7428b23"
+    },
+    {
+      "name": "windows-forward-slash-case",
+      "platform": "windows",
+      "input": "c:/WORK/demo",
+      "canonical_path": "c:/work/demo",
+      "project_id": "project-23398be7c3c50d7bf262bb15e7428b23"
+    },
+    {
+      "name": "windows-unc",
+      "platform": "windows",
+      "input": "\\\\SERVER\\Share\\Demo",
+      "canonical_path": "//server/share/demo",
+      "project_id": "project-491dc0b483756ab4242a05a20a70efac"
+    }
+  ]
+}

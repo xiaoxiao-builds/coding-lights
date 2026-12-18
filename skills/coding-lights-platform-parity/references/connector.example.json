@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "sample-cli",
+  "name": "Sample CLI",
+  "events": {
+    "SessionOpened": "presence",
+    "TurnStarted": "running",
+    "HumanApprovalRequired": "waiting_approval",
+    "UserInputRequired": "waiting_input",
+    "ReplyReady": "waiting_confirm",
+    "TurnFailed": "failed",
+    "SessionClosed": "inactive"
+  }
+}
