@@ -13,7 +13,7 @@
 
 **[▶ 看 60 秒宣传片](https://xiaoxiao-builds.github.io/coding-lights/?lang=zh)** · **[在线试玩真实组件](https://xiaoxiao-builds.github.io/coding-lights/demo/?lang=zh)**
 
-[![Coding Lights 桌面交互界面预览](docs/assets/preview-desktop.png)](https://xiaoxiao-builds.github.io/coding-lights/demo/?lang=zh)
+[![Coding Lights 桌面交互界面预览](docs/assets/preview-desktop-zh.png)](https://xiaoxiao-builds.github.io/coding-lights/demo/?lang=zh)
 
 *点击预览图即可在浏览器直接体验真实桌面组件，也可在本地运行 `./run demo`——无需 Xcode、Rust 或任何 AI 账号。*
 
