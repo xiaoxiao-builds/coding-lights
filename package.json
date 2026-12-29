@@ -23,6 +23,6 @@
     "restore:ui": "bash scripts/open-coding-lights-ui-macos.sh"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11"
+    "@biomejs/biome": "2.6.12"
   }
 }
