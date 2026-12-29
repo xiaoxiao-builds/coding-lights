@@ -1,0 +1,346 @@
+#!/bin/bash -p
+set -euo pipefail
+
+COMMAND="${1:-}"
+
+usage_error() {
+  printf '[Coding Lights] %s\n' "$1" >&2
+  exit 64
+}
+
+fail() {
+  printf '[Coding Lights] %s\n' "$1" >&2
+  exit 1
+}
+
+case "$COMMAND" in
+  smoke)
+    [[ $# -eq 1 || ( $# -eq 2 && ( $2 = --live || $2 = --integration-only ) ) ]] ||
+      usage_error 'Expected smoke [--integration-only|--live].'
+    ;;
+  release-dmg)
+    [[ $# -eq 1 || ( $# -eq 3 && $2 = --out-dir && -n $3 && $3 != -* ) ]] ||
+      usage_error 'Expected release-dmg [--out-dir <empty directory>].'
+    export CODING_LIGHTS_LIGHTWEIGHT=1
+    ;;
+  install-local)
+    [[ $# -eq 1 || ( $# -eq 2 && $2 = --yes ) ]] ||
+      usage_error 'Expected install-local [--yes].'
+    ;;
+  demo|bootstrap|toolchain|dev|test|build|lint|public-audit|docs-check|pnpm|cargo|diagnostics)
+    ;;
+  *)
+    printf '%s\n' 'Usage: ./run <demo|bootstrap|toolchain|dev|test|build|lint|release-dmg|install-local|smoke|public-audit|docs-check|pnpm|cargo|diagnostics> [args...]' \
+      '  release-dmg [--out-dir <empty directory>]  Lightweight Apple Silicon DMG (ad hoc)' >&2
+    exit 64
+    ;;
+esac
+
+shift
+
+ENTRY_DIR="${BASH_SOURCE[0]%/*}"
+[ "$ENTRY_DIR" = "${BASH_SOURCE[0]}" ] && ENTRY_DIR="."
+ROOT_DIR="$(cd -P -- "$ENTRY_DIR" && pwd -P)"
+
+case "${OSTYPE:-}" in
+  darwin*) PLATFORM_KIND=darwin ;;
+  msys*|cygwin*|mingw*) PLATFORM_KIND=windows ;;
+  *) PLATFORM_KIND=linux ;;
+esac
+
+# Prefer standard tools on PATH; fall back to project-local .toolchain/ if present.
+if [ -d "$ROOT_DIR/.toolchain/javascript/node/bin" ] && ! command -v node >/dev/null 2>&1; then
+  export PATH="$ROOT_DIR/.toolchain/javascript/node/bin:$PATH"
+fi
+if [ -d "$ROOT_DIR/.toolchain/rustup/bin" ] && ! command -v cargo >/dev/null 2>&1; then
+  export PATH="$ROOT_DIR/.toolchain/rustup/bin:$PATH"
+  export RUSTUP_HOME="${RUSTUP_HOME:-$ROOT_DIR/.toolchain/rustup/home}"
+  export CARGO_HOME="${CARGO_HOME:-$ROOT_DIR/.toolchain/cargo-home}"
+fi
+
+resolve_node() {
+  local bin
+  bin="$(command -v node || true)"
+  [ -n "$bin" ] || fail 'Node.js 24+ is required. Install Node 24 (see .nvmrc) and retry.'
+  local major
+  major="$("$bin" -p 'process.versions.node.split(".")[0]')"
+  [ "$major" -ge 24 ] || fail "Node.js 24+ is required (found $("$bin" -v))."
+  printf '%s' "$bin"
+}
+
+resolve_pnpm() {
+  local bin
+  bin="$(command -v pnpm || true)"
+  [ -n "$bin" ] || fail 'pnpm is required. Install pnpm (e.g. corepack enable or brew install pnpm) and retry.'
+  printf '%s' "$bin"
+}
+
+resolve_cargo() {
+  local bin
+  bin="$(command -v cargo || true)"
+  [ -n "$bin" ] || fail 'Rust / Cargo is required for native builds (see rust-toolchain.toml).'
+  printf '%s' "$bin"
+}
+
+sha256_file() {
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | awk '{print $1}'
+  else
+    sha256sum "$1" | awk '{print $1}'
+  fi
+}
+
+apply_release_rustflags() {
+  local sep=$'\x1f'
+  local flags=""
+  if [ -n "${CARGO_ENCODED_RUSTFLAGS:-}" ]; then
+    flags="$CARGO_ENCODED_RUSTFLAGS"
+  elif [ -n "${RUSTFLAGS:-}" ]; then
+    local word
+    for word in $RUSTFLAGS; do
+      flags="${flags:+$flags$sep}$word"
+    done
+  fi
+  local cargo_home="${CARGO_HOME:-${HOME:-}/.cargo}"
+  local rustup_home="${RUSTUP_HOME:-${HOME:-}/.rustup}"
+  local pair src dst
+  for pair in \
+    "${HOME:-}=/home/builder" \
+    "$cargo_home=/cargo" \
+    "$rustup_home=/rustup" \
+    "$ROOT_DIR=/workspace"
+  do
+    src="${pair%%=*}"
+    dst="${pair#*=}"
+    [ -n "$src" ] && [ "$src" != "/.cargo" ] && [ "$src" != "/.rustup" ] || continue
+    flags="${flags:+$flags$sep}--remap-path-prefix=$src=$dst"
+  done
+  export CARGO_ENCODED_RUSTFLAGS="$flags"
+  unset RUSTFLAGS
+}
+
+prepare_native_helper() {
+  [ "$PLATFORM_KIND" = darwin ] || return 0
+  local cargo_bin helper_dir helper_bin bins_dir reader_bin connect_bin target_dir
+  cargo_bin="$(resolve_cargo)"
+  if [ "$COMMAND" = release-dmg ]; then
+    export CODING_LIGHT_CARGO_BIN="$cargo_bin"
+  fi
+  if [ "$COMMAND" = release-dmg ] || [ "$COMMAND" = install-local ]; then
+    apply_release_rustflags
+  fi
+  target_dir="${CARGO_TARGET_DIR:-$ROOT_DIR/.cache/cargo-target-darwin-arm64}"
+  mkdir -p "$target_dir"
+  CARGO_TARGET_DIR="$target_dir" "$cargo_bin" build --release --locked \
+    --manifest-path "$ROOT_DIR/Cargo.toml" \
+    -p coding-lights-native-helper \
+    -p coding-lights-database-reader \
+    -p coding-lights-connect
+  helper_dir="$ROOT_DIR/.cache/native-helper-darwin-arm64"
+  helper_bin="$helper_dir/coding-lights-native-helper"
+  bins_dir="$ROOT_DIR/.cache/runtime-bins-darwin-arm64"
+  reader_bin="$bins_dir/database-reader"
+  connect_bin="$bins_dir/connect"
+  mkdir -p "$helper_dir" "$bins_dir"
+  cp -f "$target_dir/release/coding-lights-native-helper" "$helper_bin"
+  cp -f "$target_dir/release/database-reader" "$reader_bin"
+  cp -f "$target_dir/release/connect" "$connect_bin"
+  chmod 700 "$helper_bin" "$reader_bin" "$connect_bin"
+  export CODING_LIGHT_NATIVE_HELPER="$helper_bin"
+  export CODING_LIGHT_NATIVE_HELPER_SHA256="$(sha256_file "$helper_bin")"
+  export CODING_LIGHT_DATABASE_READER_BIN="$reader_bin"
+  export CODING_LIGHT_DATABASE_READER_SHA256="$(sha256_file "$reader_bin")"
+  export CODING_LIGHT_CONNECT_BIN="$connect_bin"
+  export CODING_LIGHT_CONNECT_SHA256="$(sha256_file "$connect_bin")"
+}
+
+cd "$ROOT_DIR"
+
+case "$COMMAND" in
+  demo)
+    NODE_BIN="$(resolve_node)"
+    if [ "${1:-}" = "--cli" ]; then
+      exec "$NODE_BIN" "$ROOT_DIR/scripts/demo.mjs"
+    fi
+    PNPM_BIN="$(resolve_pnpm)"
+    echo "[Coding Lights] Opening interactive browser demo at http://localhost:5181/"
+    exec "$PNPM_BIN" --filter @coding-lights/desktop exec vite --mode demo --open /
+    ;;
+
+  docs-check)
+    NODE_BIN="$(resolve_node)"
+    exec "$NODE_BIN" "$ROOT_DIR/scripts/docs-check.mjs"
+    ;;
+
+  public-audit)
+    NODE_BIN="$(resolve_node)"
+    exec "$NODE_BIN" "$ROOT_DIR/scripts/public_source_audit.mjs" "$@"
+    ;;
+
+  toolchain)
+    NODE_BIN="$(resolve_node)"
+    PNPM_BIN="$(command -v pnpm || true)"
+    CARGO_BIN="$(command -v cargo || true)"
+    RUSTC_BIN="$(command -v rustc || true)"
+    "$NODE_BIN" - "$ROOT_DIR" "$NODE_BIN" "$PNPM_BIN" "$CARGO_BIN" "$RUSTC_BIN" "${1:-}" <<'NODE'
+const { execFileSync } = require("node:child_process");
+const [root, nodeBin, pnpmBin, cargoBin, rustcBin, flag] = process.argv.slice(2);
+const ver = (bin, args = ["--version"]) => {
+  if (!bin) return null;
+  try { return execFileSync(bin, args, { encoding: "utf8" }).trim(); } catch { return null; }
+};
+const info = {
+  project_root: root,
+  platform: `${process.platform}-${process.arch}`,
+  node: { path: nodeBin, version: process.versions.node },
+  pnpm: pnpmBin ? { path: pnpmBin, version: ver(pnpmBin) } : null,
+  rustc: rustcBin ? { path: rustcBin, version: ver(rustcBin) } : null,
+  cargo: cargoBin ? { path: cargoBin, version: ver(cargoBin) } : null,
+};
+console.log(JSON.stringify(info, null, flag === "--json" ? 0 : 2));
+NODE
+    ;;
+
+  bootstrap)
+    NODE_BIN="$(resolve_node)"
+    PNPM_BIN="$(resolve_pnpm)"
+    CI=true "$PNPM_BIN" install --frozen-lockfile
+    exec "$ROOT_DIR/run" toolchain
+    ;;
+
+  pnpm)
+    PNPM_BIN="$(resolve_pnpm)"
+    exec "$PNPM_BIN" "$@"
+    ;;
+
+  cargo)
+    CARGO_BIN="$(resolve_cargo)"
+    exec "$CARGO_BIN" "$@"
+    ;;
+
+  build)
+    PNPM_BIN="$(resolve_pnpm)"
+    CARGO_BIN="$(resolve_cargo)"
+    "$PNPM_BIN" -r build
+    "$CARGO_BIN" check --locked --workspace --manifest-path "$ROOT_DIR/Cargo.toml"
+    ;;
+
+  lint)
+    PNPM_BIN="$(resolve_pnpm)"
+    CARGO_BIN="$(resolve_cargo)"
+    "$PNPM_BIN" -r lint
+    "$PNPM_BIN" exec biome lint
+    CLIPPY_ARGS=(--all-targets)
+    if [ "$PLATFORM_KIND" = darwin ]; then
+      CLIPPY_ARGS+=(-- -D warnings)
+    fi
+    "$CARGO_BIN" clippy --locked --workspace --manifest-path "$ROOT_DIR/Cargo.toml" "${CLIPPY_ARGS[@]}"
+    "$CARGO_BIN" clippy --locked --manifest-path "$ROOT_DIR/apps/desktop/src-tauri/Cargo.toml" --features official-branding "${CLIPPY_ARGS[@]}"
+    ;;
+
+  test)
+    NODE_BIN="$(resolve_node)"
+    PNPM_BIN="$(resolve_pnpm)"
+    CARGO_BIN="$(resolve_cargo)"
+    export CODING_LIGHT_NODE_BIN="$NODE_BIN"
+    export CODING_LIGHT_CARGO_BIN="$CARGO_BIN"
+    if [ "$PLATFORM_KIND" = darwin ]; then
+      prepare_native_helper
+    fi
+    "$PNPM_BIN" -r test
+    # Populate the unified Cargo workspace graph before offline binary license checks on a fresh runner.
+    "$CARGO_BIN" test --locked --workspace --manifest-path "$ROOT_DIR/Cargo.toml"
+    TEST_FILES=()
+    while IFS= read -r file; do
+      if [ "$PLATFORM_KIND" != darwin ]; then
+        case "$file" in
+          */tests/local-install.test.mjs|*/tests/native-hook.test.mjs|*/tests/packaging.test.mjs|*/tests/sealed-install.test.mjs)
+            continue
+            ;;
+        esac
+      fi
+      TEST_FILES+=("$file")
+    done < <(find "$ROOT_DIR/tests" -type f -name '*.test.mjs' | LC_ALL=C sort)
+    if [ "$PLATFORM_KIND" = darwin ]; then
+      "$NODE_BIN" --test --test-concurrency=2 "${TEST_FILES[@]}"
+    else
+      "$NODE_BIN" --test "${TEST_FILES[@]}"
+    fi
+    ;;
+
+  dev)
+    NODE_BIN="$(resolve_node)"
+    PNPM_BIN="$(resolve_pnpm)"
+    export CODING_LIGHT_NODE_BIN="$NODE_BIN"
+    prepare_native_helper
+    DEV_SUPPORT_RAW="$(mktemp -d "${TMPDIR:-/tmp}/cl-dev-XXXXXX")"
+    chmod 700 "$DEV_SUPPORT_RAW"
+    DEV_SUPPORT="$(cd "$DEV_SUPPORT_RAW" && pwd -P)"
+    mkdir -m 700 "$DEV_SUPPORT/dev-home"
+    cleanup_dev() { rm -rf "$DEV_SUPPORT"; }
+    trap cleanup_dev EXIT INT TERM HUP
+    export CODING_LIGHT_APP_SUPPORT_DIR="$DEV_SUPPORT"
+    export CODING_LIGHT_ACCESS_TOKEN_FILE="$DEV_SUPPORT/daemon-access-token"
+    export CODING_LIGHT_RUNTIME_CONFIG_FILE="$DEV_SUPPORT/runtime.json"
+    bash "$ROOT_DIR/scripts/dev-desktop-macos.sh"
+    ;;
+
+  smoke)
+    NODE_BIN="$(resolve_node)"
+    PNPM_BIN="$(resolve_pnpm)"
+    CARGO_BIN="$(resolve_cargo)"
+    export CODING_LIGHT_NODE_BIN="$NODE_BIN"
+    export CODING_LIGHT_CARGO_BIN="$CARGO_BIN"
+    if [ "${1:-}" = "--live" ]; then
+      [ "$PLATFORM_KIND" = darwin ] || fail 'smoke --live requires Apple Silicon macOS.'
+      exec "$NODE_BIN" "$ROOT_DIR/scripts/packaging/local-install.mjs" smoke --live
+    fi
+    if [ "$PLATFORM_KIND" = windows ]; then
+      PS_FLAGS=(-FixtureOnly -OutputDir "$ROOT_DIR/.cache/windows-smoke")
+      [ "${1:-}" = "--integration-only" ] && PS_FLAGS+=(-SkipBuild)
+      powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+        -File "$ROOT_DIR/scripts/windows-verify-smoke.ps1" "${PS_FLAGS[@]}"
+    else
+      prepare_native_helper
+      bash "$ROOT_DIR/scripts/verify-monitoring-contract.sh" "${1:---fixture}"
+    fi
+    ;;
+
+  install-local|release-dmg)
+    [ "$PLATFORM_KIND" = darwin ] || fail "$COMMAND requires Apple Silicon macOS."
+    NODE_BIN="$(resolve_node)"
+    PNPM_BIN="$(resolve_pnpm)"
+    TAURI_FLAGS=()
+    if [ "$COMMAND" = release-dmg ]; then
+      [ "$("$NODE_BIN" -p 'process.arch')" = arm64 ] && [ "$(uname -m)" = arm64 ] ||
+        fail 'release-dmg requires native Apple Silicon.'
+      export CARGO_TARGET_DIR="$ROOT_DIR/.cache/cargo-target-lightweight-arm64"
+      TAURI_FLAGS=(--ci --no-sign)
+    fi
+    if [ "$COMMAND" = install-local ]; then
+      "$NODE_BIN" "$ROOT_DIR/scripts/packaging/local-install.mjs" preflight-local "$@" >/dev/null
+    fi
+    prepare_native_helper
+    TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT_DIR/.cache/cargo-target-darwin-arm64}"
+    mkdir -p "$TARGET_DIR"
+    CARGO_TARGET_DIR="$TARGET_DIR" "$PNPM_BIN" --filter @coding-lights/desktop exec tauri build \
+      --config "$ROOT_DIR/apps/desktop/src-tauri/tauri.official.conf.json" \
+      --features official-branding --bundles app ${TAURI_FLAGS[@]+"${TAURI_FLAGS[@]}"} -- --locked
+    BUILT_APP="$TARGET_DIR/release/bundle/macos/Coding Lights.app"
+    if [ "$COMMAND" = release-dmg ]; then
+      exec "$NODE_BIN" "$ROOT_DIR/scripts/packaging/release-dmg.mjs" "$BUILT_APP" "$@"
+    fi
+    mkdir -p "$ROOT_DIR/.cache"
+    OUTPUT_DIR="$ROOT_DIR/.cache/candidate-$("$NODE_BIN" -e 'console.log(crypto.randomUUID())')"
+    exec "$NODE_BIN" "$ROOT_DIR/scripts/packaging/local-install.mjs" install-local "$BUILT_APP" "$OUTPUT_DIR" "$@"
+    ;;
+
+  diagnostics)
+    if [ "$PLATFORM_KIND" = windows ]; then
+      exec powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+        -File "$ROOT_DIR/scripts/windows-diagnostics.ps1" "$@"
+    else
+      exec "$ROOT_DIR/run" toolchain
+    fi
+    ;;
+esac

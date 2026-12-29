@@ -1,0 +1,56 @@
+name: Lightweight macOS DMG (Zero-Node)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  release-dmg:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      CODING_LIGHTS_LIGHTWEIGHT: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Verify Apple Silicon
+        run: test "$(uname -m)" = arm64
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: ./run bootstrap
+      - run: ./run toolchain --json
+      - run: ./run test
+      - run: ./run lint
+      - run: ./run build
+      - run: ./run smoke --integration-only
+      - run: ./run public-audit
+      - run: ./run release-dmg
+      - run: ./run docs-check
+
+      - name: Upload verified disk image and release evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Coding-Lights-arm64
+          path: |
+            tmp/release-dmg/Coding-Lights-*-arm64.dmg
+            tmp/release-dmg/Coding-Lights-*-arm64.dmg.sha256
+            tmp/release-dmg/THIRD-PARTY-NOTICES.txt
+            tmp/release-dmg/binary-inventory.json
+          if-no-files-found: error

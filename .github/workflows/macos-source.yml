@@ -1,0 +1,63 @@
+name: macOS Source
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-source-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos-source:
+    name: macOS pure-Rust source and fixture gates
+    runs-on: macos-26
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: ./run bootstrap
+
+      - name: Print toolchain info
+        run: ./run toolchain --json
+
+      - name: Run tests
+        run: ./run test
+
+      - name: Run lint
+        run: ./run lint
+
+      - name: Run build
+        run: ./run build
+
+      - name: Run deterministic fixture gate
+        run: ./run smoke --integration-only
+
+      - name: Check documentation
+        run: ./run docs-check
+
+      - name: Audit public source boundary
+        run: ./run public-audit

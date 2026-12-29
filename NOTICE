@@ -1,0 +1,34 @@
+Coding Lights
+Copyright 2026 xiaoxiao and Coding Lights contributors
+
+This product includes software developed by the Coding Lights project.
+
+Coding Lights source code is licensed under the Apache License, Version 2.0.
+
+The unchanged Coding Lights logo and application-icon family are intentionally
+included in public-source snapshots and may remain unchanged in unmodified builds,
+official application packages, and local development, testing, CI, or contribution
+forks/pull requests for Coding Lights under LICENSES/CODING-LIGHTS-BRAND-ASSETS.md.
+They are not licensed under
+Apache-2.0 or CC BY 4.0. Copyright and trademark rights are reserved, and a
+modified build or fork may not use them as its own branding or imply official
+status, sponsorship, endorsement, or affiliation. See ASSET_LICENSES.md and
+TRADEMARKS.md.
+
+Optional break videos and transparent bird animations © 2026 xiaoxiao, licensed separately under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/).
+
+“空格领操 · 好了，换我们值班” includes edited, transposed and mixed
+Salamander Grand Piano V2 samples by Alexander Holm, CC BY 3.0
+(https://creativecommons.org/licenses/by/3.0/).
+“空格街舞 · 即刻开跳” includes retimed and adapted AIST++ motion
+annotations © Google LLC, CC BY 4.0.
+
+See ASSET_LICENSES.md for sources, changes and attribution and
+LICENSES/CC-BY-4.0.txt for the media license. Both videos play offline.
+A user-selected local video replaces only the eye exercise.
+
+Third-party dependency and asset notices are maintained in
+THIRD_PARTY_NOTICES.md. A public binary release must include the applicable
+third-party notices and license texts generated from its exact lockfiles and
+shipped artifacts.

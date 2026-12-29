@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "codex": {
+    "sessionAccessEnabled": false,
+    "quotaNetworkAccessEnabled": false,
+    "conversationMetadataAccessEnabled": false
+  },
+  "claude": {
+    "statusLineQuotaAccessEnabled": false,
+    "conversationMetadataAccessEnabled": false
+  },
+  "grokBuild": {
+    "conversationMetadataAccessEnabled": false
+  },
+  "antigravity": {
+    "cliStatusLineQuotaAccessEnabled": false,
+    "hookAccessEnabled": false,
+    "conversationMetadataAccessEnabled": false
+  }
+}
