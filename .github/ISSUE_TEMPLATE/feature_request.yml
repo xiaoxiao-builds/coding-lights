@@ -1,0 +1,44 @@
+name: Feature request
+description: Propose a scoped improvement within the local single-user product boundary.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: Describe the concrete workflow problem, not only a preferred implementation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Explain what the user should be able to do and how success can be verified.
+    validations:
+      required: true
+
+  - type: textarea
+    id: boundary
+    attributes:
+      label: Privacy, platform, and recovery impact
+      description: State any new data, external connection, tool configuration, platform behavior, or recovery requirement.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety confirmation
+      options:
+        - label: I included no credentials, databases, transcripts, private paths, or user data.
+          required: true
+        - label: This request does not depend on an undisclosed vulnerability.
+          required: true

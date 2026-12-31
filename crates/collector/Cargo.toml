@@ -1,0 +1,19 @@
+[package]
+name = "coding-lights-collector"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+coding-lights-core = { path = "../core" }
+coding-lights-engine = { path = "../engine" }
+coding-lights-os-lite = { path = "../os-lite" }
+notify = "9.0.1"
+reqwest = { version = "0.13.4", default-features = false, features = ["native-tls", "system-proxy"] }
+serde_json = "1.0.150"
+tokio = { version = "1.52.3", features = ["rt-multi-thread", "process", "net", "io-util", "time", "sync", "macros"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.186"

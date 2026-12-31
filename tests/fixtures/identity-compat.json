@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "claude_process_ids": [
+    {
+      "family": "cli",
+      "pid": 4242,
+      "started_at_ms": 1780308000000,
+      "task_id": "claude-cli-process-4242-04ba7b341adeef473d4f916ad900a6c2"
+    },
+    {
+      "family": "desktop",
+      "pid": 9001,
+      "started_at_ms": 1780308123000,
+      "task_id": "claude-desktop-process-9001-049dc98f9399f14cb2ca786513af90ac"
+    },
+    {
+      "family": "cli",
+      "pid": 1,
+      "started_at_ms": 1704067200000,
+      "task_id": "claude-cli-process-1-0d231d50ee1e89f1b72da8754c3566cb"
+    }
+  ],
+  "codex_started_at_floor": [
+    {
+      "raw_ms": 1780308000999,
+      "floored_ms": 1780308000000
+    },
+    {
+      "raw_ms": 1780308000000,
+      "floored_ms": 1780308000000
+    },
+    {
+      "raw_ms": 1780308001500,
+      "floored_ms": 1780308001000
+    }
+  ],
+  "antigravity_process_task_ids": [
+    {
+      "task_id": "antigravity-app-process-1234-Mon Jun 1 10:00:00 2026",
+      "valid": true
+    },
+    {
+      "task_id": "antigravity-app-process-99999-Thu Dec 24 09:05:07 2026",
+      "valid": true
+    },
+    {
+      "task_id": "antigravity-app-process-1234-Mon Jun  1 10:00:00 2026",
+      "valid": false
+    },
+    {
+      "task_id": "antigravity-app-process-0-Mon Jun 1 10:00:00 2026",
+      "valid": false
+    }
+  ],
+  "connector_hashes": [
+    {
+      "id": "opencode",
+      "project_id": "proj-synthetic-alpha",
+      "session": "sess-001",
+      "completion": "comp-001",
+      "task_id": "86b4a4aab653700e2aadd0311c6861dc9b6b01c13ebd8e62041bbe440edea219",
+      "completion_id": "293eb97005b6b3b76473ea8fd3bd5dfbdf2ded43ddaeb24165fd77671904740b"
+    },
+    {
+      "id": "sample-cli",
+      "project_id": "proj-synthetic-beta",
+      "session": "run:42.v1",
+      "completion": "reply-99",
+      "task_id": "7887eb9c28ded7a32833e8edb0725ff80d8f11caba6dc01acb0a96333aab2176",
+      "completion_id": "51bd40850092c842fe8971a461ed0ec19ca12b21b7d009aff4f2c0f4eaa48946"
+    }
+  ],
+  "helper_http_compat": {
+    "grok_build_handshake": {
+      "method": "HEAD",
+      "path": "/projects",
+      "receipt_header": "x-coding-lights-grok-build-hook-receipt",
+      "attempt_header": "x-coding-lights-grok-build-hook-attempt",
+      "receipt_deadline_ms": 100,
+      "transport_ttl_ms": 90000,
+      "requires_keep_alive": true,
+      "forbids_transfer_encoding": true,
+      "requires_explicit_content_length_on_post": true,
+      "head_response_body_bytes": 0,
+      "max_head_bytes": 16384,
+      "max_body_bytes": 1048576,
+      "valid_phases": [
+        "entered",
+        "input_rejected",
+        "event_ignored",
+        "delivery_failed"
+      ]
+    },
+    "quota_preflight": {
+      "method": "HEAD",
+      "paths": [
+        "/quota/claude-code",
+        "/quota/antigravity"
+      ],
+      "allowed_status": 204,
+      "denied_status": 403,
+      "forbids_origin_header": true
+    },
+    "conflict_status_code": 409,
+    "no_origin_required_routes": [
+      "HEAD /projects (with grok receipt)",
+      "POST /event (with grok attempt)",
+      "HEAD /quota/:platform",
+      "POST /quota",
+      "POST /delegation"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+[package]
+name = "coding-lights"
+version = "1.0.0"
+description = "Local desktop status light for concurrent AI coding agents"
+authors = ["Coding Lights"]
+edition = "2021"
+license = "Apache-2.0"
+
+[lib]
+name = "coding_lights_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[features]
+default = []
+official-branding = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+coding-lights-collector = { path = "../../../crates/collector" }
+coding-lights-core = { path = "../../../crates/core" }
+coding-lights-engine = { path = "../../../crates/engine" }
+coding-lights-os-lite = { path = "../../../crates/os-lite" }
+getrandom = "0.2.17"
+tauri = { version = "2", features = ["protocol-asset", "tray-icon", "image-png", "macos-private-api"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1.52.3", features = ["rt-multi-thread", "sync", "time", "macros"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6.2"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["libc", "NSRunningApplication", "NSWindow", "NSScreen", "NSWorkspace"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["NSArray", "NSLocale", "NSNotification", "NSOperation", "block2", "NSGeometry", "NSString", "objc2-core-foundation"] }

@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/os-lite",
+    "crates/engine",
+    "crates/collector",
+    "crates/database-reader",
+    "crates/connect",
+    "packages/native-helper",
+    "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+authors = ["Coding Lights"]
+publish = false
+
+[profile.release]
+strip = "debuginfo"
