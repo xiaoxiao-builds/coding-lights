@@ -22,6 +22,6 @@
     "verify:monitoring-contract": "bash scripts/verify-monitoring-contract.sh"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11"
+    "@biomejs/biome": "2.6.12"
   }
 }
